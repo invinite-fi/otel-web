@@ -1,14 +1,13 @@
 import type { Tracer } from "@opentelemetry/api";
 import { OTLPTraceExporter } from "@opentelemetry/exporter-trace-otlp-http";
 import { resourceFromAttributes } from "@opentelemetry/resources";
-import { SimpleSpanProcessor } from "@opentelemetry/sdk-trace-base";
-import { WebTracerProvider } from "@opentelemetry/sdk-trace-web";
+import { SimpleSpanProcessor, TracerProvider } from "@opentelemetry/sdk-trace";
 import { ATTR_SERVICE_NAME } from "@opentelemetry/semantic-conventions";
 
 import { collectorUrl } from "../test-utils";
 
 export interface TestProvider {
-  provider: WebTracerProvider;
+  provider: TracerProvider;
   tracer: Tracer;
   flush: () => Promise<void>;
   shutdown: () => Promise<void>;
@@ -27,9 +26,9 @@ export const createTestProvider = (
     headers: {},
   });
 
-  const processor = new SimpleSpanProcessor(exporter);
+  const processor = new SimpleSpanProcessor({ exporter });
 
-  const provider = new WebTracerProvider({
+  const provider = new TracerProvider({
     resource,
     spanProcessors: [processor],
   });
