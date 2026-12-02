@@ -1,4 +1,10 @@
-import { createServer, type IncomingMessage, type ServerResponse } from "http";
+import {
+  createServer,
+  type IncomingMessage,
+  type Server,
+  type ServerResponse,
+} from "http";
+import type { TestProject } from "vitest/node";
 
 interface OtlpAttribute {
   key: string;
@@ -156,16 +162,20 @@ const handler = async (req: IncomingMessage, res: ServerResponse) => {
   res.end();
 };
 
-let serverRef: ReturnType<typeof createServer> | undefined;
+declare module "vitest" {
+  export interface ProvidedContext {
+    collectorPort: number;
+  }
+}
 
-export const setup = () => {
-  // Guard against double-init (vitest may call globalSetup per project)
-  if (process.env.VITE_COLLECTOR_PORT) return;
+let serverRef: Server | undefined;
+let port: Promise<number> | undefined;
 
-  const server = createServer(handler);
-  serverRef = server;
-
-  return new Promise<void>((resolve, reject) => {
+const listen = (): Promise<number> =>
+  new Promise((resolve, reject) => {
+    const server = createServer(handler);
+    serverRef = server;
+    server.once("error", reject);
     // Port 0 lets the OS pick a free port — no conflicts possible
     server.listen(0, () => {
       const addr = server.address();
@@ -173,16 +183,19 @@ export const setup = () => {
         reject(new Error("Failed to get server address"));
         return;
       }
-      process.env.VITE_COLLECTOR_PORT = String(addr.port);
       console.log(`OTLP mock collector listening on port ${addr.port}`);
-      resolve();
+      resolve(addr.port);
     });
-    server.once("error", reject);
   });
+
+// Vitest calls globalSetup once per project; every project shares one collector.
+export const setup = async (project: TestProject) => {
+  port ??= listen();
+  project.provide("collectorPort", await port);
 };
 
 export const teardown = () => {
   serverRef?.close();
   serverRef = undefined;
-  delete process.env.VITE_COLLECTOR_PORT;
+  port = undefined;
 };

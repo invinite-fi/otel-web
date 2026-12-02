@@ -1,3 +1,5 @@
+import { inject } from "vitest";
+
 interface OtlpAttributeValue {
   stringValue?: string;
   intValue?: string;
@@ -21,11 +23,8 @@ export interface CollectedSpan {
   }>;
 }
 
-export const collectorUrl = (): string => {
-  const port = import.meta.env.VITE_COLLECTOR_PORT;
-  if (!port) throw new Error("VITE_COLLECTOR_PORT not set");
-  return `http://localhost:${port}`;
-};
+export const collectorUrl = (): string =>
+  `http://localhost:${inject("collectorPort")}`;
 
 export const clearSpans = async (): Promise<void> => {
   await fetch(`${collectorUrl()}/spans`, { method: "DELETE" });
