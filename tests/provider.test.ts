@@ -1,9 +1,11 @@
 import type { Tracer } from "@opentelemetry/api";
 import { OTLPTraceExporter } from "@opentelemetry/exporter-trace-otlp-http";
 import { resourceFromAttributes } from "@opentelemetry/resources";
-import { SimpleSpanProcessor } from "@opentelemetry/sdk-trace-base";
-import { TraceIdRatioBasedSampler } from "@opentelemetry/sdk-trace-base";
-import { WebTracerProvider } from "@opentelemetry/sdk-trace-web";
+import {
+  SimpleSpanProcessor,
+  TraceIdRatioBasedSampler,
+  TracerProvider,
+} from "@opentelemetry/sdk-trace";
 import {
   ATTR_SERVICE_NAME,
   ATTR_SERVICE_VERSION,
@@ -76,8 +78,8 @@ describe("initialize", () => {
       headers: {},
     });
 
-    const processor = new SimpleSpanProcessor(exporter);
-    const provider = new WebTracerProvider({
+    const processor = new SimpleSpanProcessor({ exporter });
+    const provider = new TracerProvider({
       resource,
       spanProcessors: [processor],
     });
@@ -111,8 +113,8 @@ describe("initialize", () => {
       headers: {},
     });
 
-    const processor = new SimpleSpanProcessor(exporter);
-    const provider = new WebTracerProvider({
+    const processor = new SimpleSpanProcessor({ exporter });
+    const provider = new TracerProvider({
       resource,
       spanProcessors: [processor],
       sampler: new TraceIdRatioBasedSampler(0),

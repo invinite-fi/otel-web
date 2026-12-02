@@ -1,16 +1,15 @@
-import { trace } from "@opentelemetry/api";
+import { context, propagation, trace } from "@opentelemetry/api";
 import { W3CTraceContextPropagator } from "@opentelemetry/core";
 import { OTLPTraceExporter } from "@opentelemetry/exporter-trace-otlp-http";
 import { resourceFromAttributes } from "@opentelemetry/resources";
-import type { Sampler, SpanProcessor } from "@opentelemetry/sdk-trace-base";
 import {
   BatchSpanProcessor,
-  TraceIdRatioBasedSampler,
-} from "@opentelemetry/sdk-trace-base";
-import {
+  type Sampler,
+  type SpanProcessor,
   StackContextManager,
-  WebTracerProvider,
-} from "@opentelemetry/sdk-trace-web";
+  TraceIdRatioBasedSampler,
+  TracerProvider,
+} from "@opentelemetry/sdk-trace";
 import {
   ATTR_SERVICE_NAME,
   ATTR_SERVICE_VERSION,
@@ -71,23 +70,22 @@ export const initialize = (config: OtelWebConfig): (() => void) => {
   if (config.getSpanAttributes) {
     spanProcessors.push(createAttributeSpanProcessor(config.getSpanAttributes));
   }
-  spanProcessors.push(new BatchSpanProcessor(exporter));
+  spanProcessors.push(new BatchSpanProcessor({ exporter }));
 
   let sampler: Sampler | undefined;
   if (config.sampleRate !== undefined) {
     sampler = new TraceIdRatioBasedSampler(config.sampleRate);
   }
 
-  const provider = new WebTracerProvider({
+  const provider = new TracerProvider({
     resource,
     spanProcessors,
     sampler,
   });
 
-  provider.register({
-    propagator: new W3CTraceContextPropagator(),
-    contextManager: new StackContextManager(),
-  });
+  context.setGlobalContextManager(new StackContextManager().enable());
+  propagation.setGlobalPropagator(new W3CTraceContextPropagator());
+  trace.setGlobalTracerProvider(provider);
 
   const tracer = trace.getTracer(config.serviceName);
 

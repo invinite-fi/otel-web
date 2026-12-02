@@ -6,14 +6,16 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Changed
+
+- **Breaking:** the `@opentelemetry/api` peer dependency is `^1.10.0` (was `^1.9.1`), and the OpenTelemetry packages require Node.js 22.15 or later (was 18.19 or 20.6)
+- Moved to OpenTelemetry JS 3: SDK 2.10.0 → 3.1.1, logs SDK 0.221.0 → 3.1.1, exporters 0.221.0 → 0.301.2, semantic conventions 1.43.0 → 1.45.0. `@opentelemetry/sdk-trace` replaces the deprecated `sdk-trace-base` and `sdk-trace-web`
+- Package metadata points to the repository's new home, `invinite-fi/otel-web`
+
 ### Fixed
 
 - Declared the `@opentelemetry/core` dependency the provider imports its trace context propagator from: with pnpm or Yarn PnP it was not found, and elsewhere its version depended on hoisting
 - `enableLogging` without the `@opentelemetry/api-logs` peer dependency logs a warning and goes on tracing, instead of leaving an unhandled promise rejection
-
-### Changed
-
-- Package metadata points to the repository's new home, `invinite-fi/otel-web`
 
 ## [2.1.3] - 2026-08-03
 
