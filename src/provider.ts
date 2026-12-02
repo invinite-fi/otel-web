@@ -96,16 +96,26 @@ export const initialize = (config: OtelWebConfig): (() => void) => {
     plugin.setup(tracer, { collectorUrl });
   }
 
-  let loggingPromise: Promise<() => void> | undefined;
+  let loggingPromise: Promise<(() => void) | undefined> | undefined;
   if (config.enableLogging) {
-    loggingPromise = initLogging(resource, collectorUrl, config.headers);
+    // The logs packages are imported on demand, and the logs API is an
+    // optional peer dependency: tracing goes on without logs if they fail.
+    loggingPromise = initLogging(resource, collectorUrl, config.headers).catch(
+      (error: unknown) => {
+        console.warn(
+          "@invinite/otel-web: logging did not start; is the @opentelemetry/api-logs peer dependency installed?",
+          error,
+        );
+        return undefined;
+      },
+    );
   }
 
   return () => {
     for (const plugin of plugins) {
       plugin.teardown();
     }
-    loggingPromise?.then((cleanup) => cleanup());
+    loggingPromise?.then((cleanup) => cleanup?.());
     provider.shutdown();
   };
 };

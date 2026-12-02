@@ -4,6 +4,17 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [Unreleased]
+
+### Fixed
+
+- Declared the `@opentelemetry/core` dependency the provider imports its trace context propagator from: with pnpm or Yarn PnP it was not found, and elsewhere its version depended on hoisting
+- `enableLogging` without the `@opentelemetry/api-logs` peer dependency logs a warning and goes on tracing, instead of leaving an unhandled promise rejection
+
+### Changed
+
+- Package metadata points to the repository's new home, `invinite-fi/otel-web`
+
 ## [2.1.3] - 2026-08-03
 
 ### Changed
