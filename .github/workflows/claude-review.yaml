@@ -1,0 +1,24 @@
+name: Claude review
+
+# Claude reviews each pull request and comments on it, through
+# invinite-fi/ci-workflows' claude-code-review.yml, with no secret: that
+# workflow exchanges the job's OIDC token for a short-lived Anthropic token.
+# Called at @main rather than a pinned commit, as the other actions here are,
+# because Anthropic's federation rule trusts that workflow only from main.
+
+on:
+  pull_request:
+    types: [opened, synchronize, ready_for_review, reopened]
+
+# A new push replaces the review of the previous one.
+concurrency:
+  group: claude-review-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  review:
+    uses: invinite-fi/ci-workflows/.github/workflows/claude-code-review.yml@main
+    permissions:
+      contents: read
+      pull-requests: write
+      id-token: write
