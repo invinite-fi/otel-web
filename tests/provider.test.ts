@@ -170,16 +170,18 @@ describe("initialize", () => {
     });
 
     // Wait for the async logging init (dynamic imports in initLogging)
-    const { logs } = await import("@opentelemetry/api-logs");
+    const { logs } = await import("@opentelemetry/api");
+    const apiLogs = await import("@opentelemetry/api-logs");
     const { LoggerProvider } = await import("@opentelemetry/sdk-logs");
     const start = Date.now();
     while (Date.now() - start < 5000) {
-      if (logs.getLoggerProvider() instanceof LoggerProvider) break;
+      if (apiLogs.logs.getLoggerProvider() instanceof LoggerProvider) break;
       await new Promise((r) => setTimeout(r, 50));
     }
 
     const loggerProvider = logs.getLoggerProvider();
     expect(loggerProvider).toBeInstanceOf(LoggerProvider);
+    expect(apiLogs.logs.getLoggerProvider()).toBe(loggerProvider);
 
     const logger = logs.getLogger("test-logger");
     logger.emit({ body: "test log message" });

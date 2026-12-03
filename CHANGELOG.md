@@ -4,6 +4,16 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [Unreleased]
+
+### Added
+
+- `enableLogging` registers its logger provider with the logs API in `@opentelemetry/api`, so logging needs no `@opentelemetry/api-logs`; apps that take loggers from that package still get it when it is installed
+
+### Changed
+
+- Logging is no longer marked experimental: OpenTelemetry's logs API and SDK are stable
+
 ## [3.0.0] - 2026-12-02
 
 ### Changed

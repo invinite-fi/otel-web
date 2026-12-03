@@ -1,4 +1,4 @@
-import { context, propagation, trace } from "@opentelemetry/api";
+import { context, logs, propagation, trace } from "@opentelemetry/api";
 import { W3CTraceContextPropagator } from "@opentelemetry/core";
 import { OTLPTraceExporter } from "@opentelemetry/exporter-trace-otlp-http";
 import { resourceFromAttributes } from "@opentelemetry/resources";
@@ -25,7 +25,6 @@ const initLogging = async (
   collectorUrl: string,
   headers?: Record<string, string>,
 ) => {
-  const { logs } = await import("@opentelemetry/api-logs");
   const { LoggerProvider, BatchLogRecordProcessor } =
     await import("@opentelemetry/sdk-logs");
   const { OTLPLogExporter } =
@@ -40,6 +39,15 @@ const initLogging = async (
     processors: [new BatchLogRecordProcessor({ exporter: logExporter })],
   });
   logs.setGlobalLoggerProvider(loggerProvider);
+
+  // @opentelemetry/api-logs, the optional peer, keeps a logs global of its
+  // own; apps that take their loggers from it get the provider when it loads.
+  try {
+    const apiLogs = await import("@opentelemetry/api-logs");
+    apiLogs.logs.setGlobalLoggerProvider(loggerProvider);
+  } catch {
+    // Not installed: loggers come from @opentelemetry/api.
+  }
 
   return () => {
     loggerProvider.shutdown();
@@ -96,14 +104,11 @@ export const initialize = (config: OtelWebConfig): (() => void) => {
 
   let loggingPromise: Promise<(() => void) | undefined> | undefined;
   if (config.enableLogging) {
-    // The logs packages are imported on demand, and the logs API is an
-    // optional peer dependency: tracing goes on without logs if they fail.
+    // The logs SDK is imported on demand: tracing goes on without logs if it
+    // fails to load or start.
     loggingPromise = initLogging(resource, collectorUrl, config.headers).catch(
       (error: unknown) => {
-        console.warn(
-          "@invinite/otel-web: logging did not start; is the @opentelemetry/api-logs peer dependency installed?",
-          error,
-        );
+        console.warn("@invinite/otel-web: logging did not start", error);
         return undefined;
       },
     );

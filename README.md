@@ -57,7 +57,7 @@ interface OtelWebConfig {
   plugins?: OtelWebPlugin[];
   /** Called on every span start — return attributes to attach */
   getSpanAttributes?: () => SpanAttributes;
-  /** Enable experimental logging support (requires @opentelemetry/api-logs) */
+  /** Export logs to <collectorUrl>/v1/logs (see Logging) */
   enableLogging?: boolean;
 }
 ```
@@ -212,15 +212,9 @@ Uses `addEventListener` (not direct assignment) so it won't interfere with exist
 > });
 > ```
 
-## Logging (Experimental)
+## Logging
 
-> **Note:** OpenTelemetry browser logging is experimental. The API may change in future releases.
-
-To enable logging, set `enableLogging: true` and install the `@opentelemetry/api-logs` peer dependency:
-
-```bash
-npm install @opentelemetry/api-logs
-```
+To enable logging, set `enableLogging: true`. The logs SDK loads only then.
 
 ```ts
 const cleanup = initialize({
@@ -233,7 +227,7 @@ const cleanup = initialize({
 Logs are exported to `<collectorUrl>/v1/logs`. Once initialized, get a logger anywhere in your app:
 
 ```ts
-import { logs, SeverityNumber } from "@opentelemetry/api-logs";
+import { logs, SeverityNumber } from "@opentelemetry/api";
 
 const logger = logs.getLogger("my-app");
 
@@ -244,6 +238,8 @@ logger.emit({
   attributes: { "cart.items": 3 },
 });
 ```
+
+Code that takes its loggers from `@opentelemetry/api-logs` gets the same provider when that package is installed.
 
 ## Custom Spans
 
