@@ -239,7 +239,7 @@ logger.emit({
 });
 ```
 
-Code that takes its loggers from `@opentelemetry/api-logs` gets the same provider when that package is installed.
+Code that takes its loggers from `@opentelemetry/api-logs` gets the same provider when that package is installed. Without it, webpack and Rollup warn that they cannot resolve `@opentelemetry/api-logs`; the warning is harmless.
 
 ## Custom Spans
 

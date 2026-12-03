@@ -14,6 +14,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 - Logging is no longer marked experimental: OpenTelemetry's logs API and SDK are stable
 
+### Fixed
+
+- webpack 5, Node and TypeScript's `nodenext` resolution load the package: its modules import each other with file extensions (webpack failed with `Can't resolve './provider'`)
+
 ## [3.0.0] - 2026-12-02
 
 ### Changed
