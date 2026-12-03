@@ -1,6 +1,6 @@
 import { SpanStatusCode, type Tracer } from "@opentelemetry/api";
 
-import type { OtelWebPlugin } from "../types";
+import type { OtelWebPlugin } from "../types.js";
 
 export interface ErrorHandlerPluginConfig {
   /** Patterns to exclude from tracing. Matches against the error message. */
