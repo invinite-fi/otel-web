@@ -15,6 +15,6 @@ export interface OtelWebConfig {
   headers?: Record<string, string>;
   plugins?: OtelWebPlugin[];
   getSpanAttributes?: () => SpanAttributes;
-  /** Enable experimental logging support. Requires @opentelemetry/api-logs peer dependency. */
+  /** Export logs to <collectorUrl>/v1/logs. Get loggers from `logs` in @opentelemetry/api. */
   enableLogging?: boolean;
 }
