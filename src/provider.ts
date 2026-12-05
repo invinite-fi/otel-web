@@ -20,15 +20,21 @@ import type { OtelWebConfig } from "./config";
 
 const stripTrailingSlash = (url: string) => url.replace(/\/+$/, "");
 
+// `isActive` turns false when initialize's teardown runs. Teardown can come
+// while the SDK loads (React StrictMode mounts, unmounts and mounts again), and
+// a provider registered after it would hold the globals the next initialize
+// needs.
 const initLogging = async (
   resource: ReturnType<typeof resourceFromAttributes>,
   collectorUrl: string,
-  headers?: Record<string, string>,
+  headers: Record<string, string> | undefined,
+  isActive: () => boolean,
 ) => {
   const { LoggerProvider, BatchLogRecordProcessor } =
     await import("@opentelemetry/sdk-logs");
   const { OTLPLogExporter } =
     await import("@opentelemetry/exporter-logs-otlp-http");
+  if (!isActive()) return undefined;
 
   const logExporter = new OTLPLogExporter({
     url: `${collectorUrl}/v1/logs`,
@@ -38,18 +44,26 @@ const initLogging = async (
     resource,
     processors: [new BatchLogRecordProcessor({ exporter: logExporter })],
   });
-  logs.setGlobalLoggerProvider(loggerProvider);
+  const ownsLogs = logs.setGlobalLoggerProvider(loggerProvider);
 
   // @opentelemetry/api-logs, the optional peer, keeps a logs global of its
   // own; apps that take their loggers from it get the provider when it loads.
+  let releaseApiLogs = () => {};
   try {
     const apiLogs = await import("@opentelemetry/api-logs");
-    apiLogs.logs.setGlobalLoggerProvider(loggerProvider);
+    if (
+      isActive() &&
+      apiLogs.logs.setGlobalLoggerProvider(loggerProvider) === loggerProvider
+    ) {
+      releaseApiLogs = () => apiLogs.logs.disable();
+    }
   } catch {
     // Not installed: loggers come from @opentelemetry/api.
   }
 
   return () => {
+    if (ownsLogs) logs.disable();
+    releaseApiLogs();
     loggerProvider.shutdown();
   };
 };
@@ -91,9 +105,15 @@ export const initialize = (config: OtelWebConfig): (() => void) => {
     sampler,
   });
 
-  context.setGlobalContextManager(new StackContextManager().enable());
-  propagation.setGlobalPropagator(new W3CTraceContextPropagator());
-  trace.setGlobalTracerProvider(provider);
+  // Each global takes the first registration only; teardown releases the
+  // ones this call won, so initialize can run again after it.
+  const ownsContext = context.setGlobalContextManager(
+    new StackContextManager().enable(),
+  );
+  const ownsPropagator = propagation.setGlobalPropagator(
+    new W3CTraceContextPropagator(),
+  );
+  const ownsTracerProvider = trace.setGlobalTracerProvider(provider);
 
   const tracer = trace.getTracer(config.serviceName);
 
@@ -102,23 +122,31 @@ export const initialize = (config: OtelWebConfig): (() => void) => {
     plugin.setup(tracer, { collectorUrl });
   }
 
+  let active = true;
   let loggingPromise: Promise<(() => void) | undefined> | undefined;
   if (config.enableLogging) {
     // The logs SDK is imported on demand: tracing goes on without logs if it
     // fails to load or start.
-    loggingPromise = initLogging(resource, collectorUrl, config.headers).catch(
-      (error: unknown) => {
-        console.warn("@invinite/otel-web: logging did not start", error);
-        return undefined;
-      },
-    );
+    loggingPromise = initLogging(
+      resource,
+      collectorUrl,
+      config.headers,
+      () => active,
+    ).catch((error: unknown) => {
+      console.warn("@invinite/otel-web: logging did not start", error);
+      return undefined;
+    });
   }
 
   return () => {
+    active = false;
     for (const plugin of plugins) {
       plugin.teardown();
     }
     loggingPromise?.then((cleanup) => cleanup?.());
     provider.shutdown();
+    if (ownsTracerProvider) trace.disable();
+    if (ownsPropagator) propagation.disable();
+    if (ownsContext) context.disable();
   };
 };

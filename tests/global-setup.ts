@@ -51,8 +51,12 @@ interface OtlpLogRecord {
   }>;
 }
 
+interface StoredLogRecord extends OtlpLogRecord {
+  resourceAttributes?: OtlpAttribute[];
+}
+
 let spans: StoredSpan[] = [];
-let logRecords: OtlpLogRecord[] = [];
+let logRecords: StoredLogRecord[] = [];
 
 const cors = (res: ServerResponse) => {
   res.setHeader("Access-Control-Allow-Origin", "*");
@@ -122,12 +126,16 @@ const handler = async (req: IncomingMessage, res: ServerResponse) => {
     try {
       const payload = JSON.parse(body) as {
         resourceLogs?: Array<{
+          resource?: { attributes?: OtlpAttribute[] };
           scopeLogs?: Array<{ logRecords?: OtlpLogRecord[] }>;
         }>;
       };
       for (const rl of payload.resourceLogs ?? []) {
+        const resourceAttributes = rl.resource?.attributes;
         for (const sl of rl.scopeLogs ?? []) {
-          logRecords.push(...(sl.logRecords ?? []));
+          for (const record of sl.logRecords ?? []) {
+            logRecords.push({ ...record, resourceAttributes });
+          }
         }
       }
     } catch {
