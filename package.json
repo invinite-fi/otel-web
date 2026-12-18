@@ -74,9 +74,9 @@
     "@opentelemetry/api-logs": "^0.223.0",
     "@vitest/browser": "^5.1.2",
     "@vitest/browser-playwright": "^5.1.1",
-    "eslint": "^10.16.0",
-    "playwright": "^1.65.2",
-    "prettier": "^3.10.2",
+    "eslint": "^10.17.0",
+    "playwright": "^1.66.0",
+    "prettier": "^3.10.3",
     "typescript": "^6.0.3",
     "vite": "^8.4.2",
     "vitest": "^5.1.1"
