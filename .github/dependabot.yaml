@@ -4,6 +4,11 @@ updates:
     directory: "/"
     schedule:
       interval: "weekly"
+    cooldown:
+      default-days: 7
+      semver-major-days: 14
+      semver-minor-days: 7
+      semver-patch-days: 5
     ignore:
       # TypeScript 7.0 (the native port) ships no programmatic API, so
       # typescript-eslint cannot run against it at all — every released version
@@ -37,7 +42,7 @@ updates:
   # Actions are pinned by commit SHA; dependabot bumps the SHA and the trailing
   # `# vX.Y.Z` comment together, so pinning doesn't mean going stale.
   #
-  # These PRs need merging by hand: the Automerge workflow deliberately skips
+  # These PRs need merging by hand: the Dependabot workflow skips
   # `dependabot/github_actions` branches, because GITHUB_TOKEN has no `workflows`
   # scope and so cannot merge a change to .github/workflows/*.
   - package-ecosystem: "github-actions"
