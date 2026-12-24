@@ -6,7 +6,7 @@ import {
   type Tracer,
 } from "@opentelemetry/api";
 
-import type { OtelWebPlugin, PluginContext } from "../types";
+import type { OtelWebPlugin, PluginContext } from "../types.js";
 
 interface XhrMeta {
   method: string;

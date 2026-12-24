@@ -15,8 +15,8 @@ import {
   ATTR_SERVICE_VERSION,
 } from "@opentelemetry/semantic-conventions";
 
-import { createAttributeSpanProcessor } from "./attribute-span-processor";
-import type { OtelWebConfig } from "./config";
+import { createAttributeSpanProcessor } from "./attribute-span-processor.js";
+import type { OtelWebConfig } from "./config.js";
 
 const stripTrailingSlash = (url: string) => url.replace(/\/+$/, "");
 

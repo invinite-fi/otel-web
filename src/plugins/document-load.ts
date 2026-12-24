@@ -1,6 +1,6 @@
 import { context, propagation, type Tracer } from "@opentelemetry/api";
 
-import type { OtelWebPlugin } from "../types";
+import type { OtelWebPlugin } from "../types.js";
 
 const getServerContext = () => {
   const carrier: Record<string, string> = {};

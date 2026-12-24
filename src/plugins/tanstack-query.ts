@@ -1,6 +1,6 @@
 import { type Span, SpanStatusCode, type Tracer } from "@opentelemetry/api";
 
-import type { OtelWebPlugin } from "../types";
+import type { OtelWebPlugin } from "../types.js";
 
 interface QueryLike {
   queryKey: ReadonlyArray<unknown>;

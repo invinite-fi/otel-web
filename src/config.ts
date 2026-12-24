@@ -1,6 +1,6 @@
 import type { SpanAttributes } from "@opentelemetry/api";
 
-import type { OtelWebPlugin } from "./types";
+import type { OtelWebPlugin } from "./types.js";
 
 export interface OtelWebConfig {
   /** Base OTLP HTTP URL (e.g. "https://collector.example.com"). Signal paths (/v1/traces, /v1/logs) are appended automatically. */
