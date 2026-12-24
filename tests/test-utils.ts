@@ -54,6 +54,7 @@ export interface CollectedLogRecord {
   severityText?: string;
   body?: { stringValue?: string };
   attributes?: Array<{ key: string; value: OtlpAttributeValue }>;
+  resourceAttributes?: Array<{ key: string; value: OtlpAttributeValue }>;
 }
 
 export const clearLogs = async (): Promise<void> => {
@@ -98,10 +99,10 @@ export const getAttr = (
 };
 
 export const getResourceAttr = (
-  span: CollectedSpan,
+  item: CollectedSpan | CollectedLogRecord,
   key: string,
 ): string | number | boolean | undefined => {
-  const attr = span.resourceAttributes?.find((a) => a.key === key);
+  const attr = item.resourceAttributes?.find((a) => a.key === key);
   if (!attr) return undefined;
   return resolveAttrValue(attr.value);
 };

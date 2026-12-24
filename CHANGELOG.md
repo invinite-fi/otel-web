@@ -14,6 +14,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 - Logging is no longer marked experimental: OpenTelemetry's logs API and SDK are stable
 
+### Fixed
+
+- `initialize` works again after its teardown, as under React StrictMode and hot reload: teardown releases the OpenTelemetry globals it registered, where spans and logs went on to the torn-down providers
+
 ## [3.0.0] - 2026-12-02
 
 ### Changed
