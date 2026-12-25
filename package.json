@@ -60,12 +60,12 @@
     }
   },
   "dependencies": {
-    "@opentelemetry/core": "^3.1.2",
-    "@opentelemetry/exporter-logs-otlp-http": "^0.302.0",
-    "@opentelemetry/exporter-trace-otlp-http": "^0.302.0",
-    "@opentelemetry/resources": "^3.1.2",
-    "@opentelemetry/sdk-logs": "^3.1.2",
-    "@opentelemetry/sdk-trace": "^3.1.2",
+    "@opentelemetry/core": "^3.2.0",
+    "@opentelemetry/exporter-logs-otlp-http": "^0.303.0",
+    "@opentelemetry/exporter-trace-otlp-http": "^0.303.0",
+    "@opentelemetry/resources": "^3.2.0",
+    "@opentelemetry/sdk-logs": "^3.2.0",
+    "@opentelemetry/sdk-trace": "^3.2.0",
     "@opentelemetry/semantic-conventions": "^1.45.0"
   },
   "devDependencies": {
@@ -75,7 +75,7 @@
     "@vitest/browser": "^5.1.2",
     "@vitest/browser-playwright": "^5.1.1",
     "eslint": "^10.17.0",
-    "playwright": "^1.66.0",
+    "playwright": "^1.66.1",
     "prettier": "^3.10.3",
     "typescript": "^6.0.3",
     "vite": "^8.4.4",
